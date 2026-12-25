@@ -1,0 +1,1504 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Lagna Wasana • Draw lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f6f3;
+      color: #152e30;
+      font:
+        15px/1.55 system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    header {
+      background: #0b3739;
+      color: white;
+    }
+    main,
+    .wrap {
+      max-width: 1210px;
+      margin: auto;
+      padding: 26px 4%;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0 0 10px;
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 42px);
+      letter-spacing: -0.04em;
+    }
+    h2 {
+      font-size: 21px;
+      letter-spacing: -0.02em;
+    }
+    h3 {
+      font-size: 16px;
+    }
+    small,
+    .sub {
+      color: #516769;
+      font-size: 13px;
+    }
+    header small {
+      color: #b4d7ce;
+    }
+    header .wrap {
+      padding-bottom: 18px;
+    }
+    .flex,
+    nav,
+    .controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .flex {
+      justify-content: space-between;
+    }
+    nav {
+      gap: 6px;
+      margin-top: 20px;
+    }
+    button,
+    select,
+    input,
+    a {
+      font: inherit;
+      font-size: 14px;
+      border: 1px solid #d4dfdb;
+      background: white;
+      color: #123d3b;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    nav button {
+      color: #d8eeea;
+      background: none;
+      border: 0;
+      font-weight: 600;
+    }
+    nav button.active,
+    button:hover,
+    a:hover {
+      background: #c5f398;
+      color: #173a31;
+    }
+    .tag {
+      color: #b9ee8b;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      font-size: 11px;
+    }
+    .grid,
+    .metrics {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-bottom: 18px;
+    }
+    .metrics {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    article {
+      background: white;
+      border: 1px solid #dfe6e1;
+      border-radius: 16px;
+      padding: 20px;
+      min-width: 0;
+    }
+    main > article,
+    .controls {
+      margin-bottom: 18px;
+    }
+    .value {
+      font-size: clamp(22px, 2.6vw, 32px);
+      font-weight: 680;
+      letter-spacing: -0.04em;
+    }
+    .note {
+      background: #e3efe9;
+      border-left: 4px solid #23826c;
+      padding: 16px 20px;
+      margin: 0 0 18px;
+      border-radius: 4px 12px 12px 4px;
+    }
+    .scroll {
+      overflow: auto;
+      max-height: 480px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      white-space: nowrap;
+      font-size: 13px;
+      text-align: right;
+    }
+    th,
+    td {
+      padding: 9px;
+      border-bottom: 1px solid #edf0ee;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: #eef4f1;
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+    tbody tr:hover {
+      background: #eff9f0;
+    }
+    .bar {
+      display: grid;
+      grid-template-columns: 114px 1fr 55px;
+      gap: 9px;
+      font-size: 13px;
+      align-items: center;
+      margin: 10px 0;
+    }
+    .bar b {
+      text-align: right;
+    }
+    .track {
+      background: #eff3f0;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .fill {
+      background: #158575;
+      height: 11px;
+      border-radius: 4px;
+    }
+    .balls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+    .balls b {
+      border-radius: 50%;
+      background: #d2f1b4;
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      font-size: 17px;
+    }
+    .heat {
+      display: grid;
+      grid-template-columns: 42px repeat(12, minmax(30px, 1fr));
+      gap: 4px;
+      min-width: 590px;
+      font-size: 12px;
+      text-align: center;
+    }
+    .heat span {
+      padding: 9px 0;
+      border-radius: 5px;
+    }
+    footer {
+      padding: 0 4% 30px;
+      max-width: 1210px;
+      margin: auto;
+    }
+    label {
+      display: grid;
+      gap: 4px;
+      font-size: 12px;
+    }
+    svg {
+      width: 100%;
+    }
+    @media (max-width: 760px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .metrics {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      article {
+        padding: 14px;
+      }
+      nav button {
+        padding: 7px;
+      }
+      header .wrap {
+        padding-top: 16px;
+      }
+    }
+    @media print {
+      nav,
+      .controls,
+      header .controls,
+      button,
+      a {
+        display: none;
+      }
+      body,
+      header,
+      header small {
+        color: black;
+        background: white;
+      }
+      .scroll {
+        max-height: none;
+        overflow: visible;
+      }
+      article {
+        break-inside: avoid;
+      }
+      table {
+        font-size: 9px;
+      }
+      td,
+      th {
+        padding: 3px;
+      }
+      .grid {
+        display: block;
+      }
+      main {
+        padding: 4px;
+      }
+      * {
+        print-color-adjust: exact;
+      }
+    }
+    @media screen {
+      :root {
+        color-scheme: dark;
+      }
+      body {
+        background: #090e17;
+        color: #edf3fe;
+      }
+      header {
+        background: #0e1624;
+        border-bottom: 1px solid #273246;
+      }
+      header .wrap {
+        padding-top: 16px;
+        padding-bottom: 12px;
+      }
+      h1 {
+        font-size: 30px;
+        margin: 0;
+      }
+      nav {
+        margin-top: 12px;
+      }
+      small,
+      .sub,
+      header small {
+        color: #a6b6cc;
+      }
+      article,
+      button,
+      input,
+      select,
+      a {
+        background: #121c2b;
+        color: #eef3ff;
+        border-color: #28364b;
+      }
+      nav button.active,
+      button:hover,
+      a:hover {
+        background: #66e7cd;
+        color: #061c1e;
+      }
+      .tag,
+      .correct {
+        color: #65ebce;
+      }
+      .note {
+        background: #132636;
+        border-color: #48c3cb;
+      }
+      th {
+        background: #1b2a3e;
+      }
+      td,
+      th {
+        border-color: #26364c;
+      }
+      tbody tr:hover,
+      .track {
+        background: #22344b;
+      }
+      .fill {
+        background: #4cccb6;
+      }
+      .balls b {
+        color: #071d2a;
+        background: #82e6d4;
+      }
+      svg text {
+        fill: #bfd0e6;
+      }
+    }
+    .hero {
+      background:
+        radial-gradient(ellipse at 82% 20%, #193e49, transparent 54%),
+        linear-gradient(120deg, #192941, #101a2a);
+      border: 1px solid #305261;
+      border-radius: 20px;
+      padding: 22px 28px;
+      margin-bottom: 18px;
+      color: #f1f6ff;
+    }
+    .hero h2 {
+      margin: 0;
+      font-size: 23px;
+    }
+    .hero small,
+    .method {
+      color: #c1d2e2;
+      font-size: 13px;
+    }
+    .datebadge {
+      color: #93f2e4;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .primary,
+    .mainnums,
+    .zodiac,
+    .combo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .primary {
+      margin: 22px 0;
+      gap: 5%;
+    }
+    .mainnums {
+      gap: clamp(7px, 1.3vw, 18px);
+    }
+    .orb {
+      display: inline-grid;
+      place-items: center;
+      background: #24344b;
+      border: 1px solid #394a64;
+      width: 33px;
+      height: 33px;
+      border-radius: 50%;
+      font-weight: 650;
+      color: #edf4ff;
+      font-size: 14px;
+    }
+    .mainnums .orb {
+      width: clamp(64px, 7vw, 90px);
+      height: auto;
+      aspect-ratio: 1;
+      font-weight: 750;
+      font-size: clamp(28px, 3.2vw, 42px);
+      letter-spacing: -0.05em;
+      color: #07212c;
+      background: linear-gradient(145deg, #bbfff2, #50dfc4);
+      border-color: #c2fff7;
+      box-shadow:
+        inset 0 -4px 9px #006c8333,
+        0 6px 20px #08132166;
+    }
+    .zodiac {
+      padding-left: 5%;
+      border-left: 1px solid #435968;
+    }
+    .symbol {
+      font:
+        50px/1 Georgia,
+        serif;
+      color: #f6c476;
+    }
+    .zodiac small {
+      letter-spacing: 0.16em;
+      font-size: 11px;
+    }
+    .zodiac h2 {
+      font-size: 26px;
+    }
+    .zodiac em {
+      font-size: 18px;
+      color: #c9d7e7;
+      font-style: normal;
+      font-weight: 450;
+    }
+    .dayrow {
+      display: grid;
+      grid-template-columns: 1fr 2.5fr 2.5fr 1fr;
+      align-items: center;
+      padding: 13px 0;
+      gap: 12px;
+      border-top: 1px solid #28394e;
+      font-size: 14px;
+    }
+    .dayrow small {
+      display: block;
+    }
+    .dayrow .tiny {
+      display: none;
+    }
+    .combo {
+      gap: 5px;
+    }
+    .combo strong {
+      margin-left: 5px;
+      font-size: 13px;
+      font-weight: 550;
+    }
+    .match {
+      background: #6de7bf;
+      color: #04222a;
+    }
+    .labels {
+      font-size: 12px;
+      color: #aabbd3;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 9px 0;
+    }
+    .compare {
+      padding-bottom: 8px;
+    }
+    .compare .sub {
+      margin-bottom: 16px;
+    }
+    @media (max-width: 980px) {
+      .dayrow {
+        grid-template-columns: 1fr 1fr;
+      }
+      .dayrow > div:first-child {
+        grid-column: 1;
+      }
+      .matchtext {
+        grid-column: 2;
+        grid-row: 1;
+        text-align: right;
+      }
+      .dayrow .tiny {
+        display: block;
+        margin-bottom: 4px;
+      }
+      .labels {
+        display: none;
+      }
+      .primary {
+        flex-wrap: wrap;
+        gap: 18px;
+      }
+      .zodiac {
+        border: 0;
+        padding: 0;
+      }
+      .combo {
+        flex-wrap: wrap;
+      }
+    }
+    @media (max-width: 660px) {
+      .dayrow {
+        grid-template-columns: 1fr auto;
+      }
+      .dayrow > div:nth-child(2),
+      .dayrow > div:nth-child(3) {
+        grid-column: 1/-1;
+      }
+      .hero {
+        padding: 16px;
+      }
+      .mainnums {
+        justify-content: space-between;
+        width: 100%;
+      }
+      .mainnums .orb {
+        width: min(17vw, 74px);
+      }
+      .symbol {
+        font-size: 38px;
+      }
+      .hero h2 {
+        font-size: 20px;
+      }
+      .hero .flex {
+        gap: 6px;
+      }
+      .hero button {
+        margin: 7px 0;
+      }
+      .combo strong {
+        font-size: 12px;
+      }
+      .orb {
+        width: 29px;
+        height: 29px;
+      }
+      .wrap .controls {
+        margin-bottom: 0;
+      }
+      .primary {
+        margin: 15px 0;
+      }
+      .dayrow {
+        gap: 7px;
+      }
+    }
+    @media print {
+      .hero,
+      .compare,
+      .dayrow {
+        break-inside: avoid;
+      }
+      .dayrow {
+        display: flex;
+        justify-content: space-between;
+      }
+      .compare {
+        color: #111;
+      }
+      .labels {
+        color: #111;
+      }
+    }
+  </style>
+  <header>
+    <div class="wrap">
+      <div class="flex">
+        <div>
+          <div class="tag">SRI LANKA　 /　 DRAW LAB</div>
+          <h1>Lagna Wasana</h1>
+          <small id="range"></small>
+        </div>
+        <div class="controls">
+          <button onclick="download()">Draws CSV</button
+          ><a id="excel" href="analysis.xlsx">Excel</a
+          ><button onclick="print()">Print / PDF</button>
+        </div>
+      </div>
+      <nav id="tabs"></nav>
+    </div>
+  </header>
+  <main id="content"></main>
+  <footer class="sub">
+    Source • Development Lotteries Board, Sri Lanka · Main draws only · Sorted
+    numbers 01–62 · Signs follow the source filenames. Historical frequencies
+    cannot guarantee a win.
+  </footer>
+  <script>
+    const D = __DRAW_DATA__;
+    const R = D.rows,
+      S = D.signs,
+      A = S,
+      days = "Sun Mon Tue Wed Thu Fri Sat".split(" "),
+      nums = Array.from({ length: 62 }, (_, i) => i + 1),
+      day = (r) => new Date(r[1] + "T00:00Z").getUTCDay(),
+      last = R.at(-1),
+      pct = (x) => (100 * x).toFixed(2) + "%",
+      fmt = (x) => x.toFixed(4),
+      el = (id) => document.getElementById(id),
+      card = (title, inside, info = "") =>
+        "<article><h2>" +
+        title +
+        '</h2><p class="sub">' +
+        info +
+        "</p>" +
+        inside +
+        "</article>",
+      grid = (...x) => '<div class="grid">' + x.join("") + "</div>",
+      note = (s) => '<div class="note">' + s + "</div>",
+      balls = (x) =>
+        '<div class="balls">' +
+        x.map((a) => "<b>" + String(a).padStart(2, "0") + "</b>").join("") +
+        "</div>",
+      metrics = (x) =>
+        '<div class="metrics">' +
+        x
+          .map(
+            ([a, b, c]) =>
+              "<article><small>" +
+              a +
+              '</small><div class="value">' +
+              b +
+              "</div><small>" +
+              c +
+              "</small></article>",
+          )
+          .join("") +
+        "</div>",
+      table = (h, rows) =>
+        '<div class="scroll"><table><thead><tr>' +
+        h.map((a) => "<th>" + a + "</th>").join("") +
+        "</tr></thead><tbody>" +
+        rows
+          .map(
+            (r) =>
+              "<tr>" + r.map((a) => "<td>" + a + "</td>").join("") + "</tr>",
+          )
+          .join("") +
+        "</tbody></table></div>",
+      bars = (x) =>
+        x
+          .map(
+            ([k, v, t]) =>
+              '<div class="bar"><span>' +
+              k +
+              '</span><div class="track"><div class="fill" style="width:' +
+              (100 * v) / Math.max(1e-9, ...x.map((r) => r[1])) +
+              '%"></div></div><b>' +
+              (t ?? v) +
+              "</b></div>",
+          )
+          .join(""),
+      desc = (a, b) => b[1] - a[1],
+      options = (list) =>
+        list.map((x) => "<option>" + x + "</option>").join("");
+    const selected = D.scores.find((s) => s.model === D.selected),
+      m = R.length - D.cut;
+    el("range").textContent =
+      R[0][1] +
+      "  —  " +
+      last[1] +
+      "　 ·　 " +
+      R.length.toLocaleString() +
+      " official draws";
+    if (location.protocol === "file:") el("excel").hidden = true;
+    function download(
+      rows = R,
+      head = ["id", "date", "zodiac", "n1", "n2", "n3", "n4"],
+      name = "draws",
+    ) {
+      let link = document.createElement("a");
+      link.href = URL.createObjectURL(
+        new Blob([[head, ...rows].map((r) => r.join(",")).join("\r\n")], {
+          type: "text/csv",
+        }),
+      );
+      link.download = name + ".csv";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
+    function heat(rows) {
+      let groups = days.map((d, i) => rows.filter((r) => day(r) === i)),
+        matrix = groups.map((g) =>
+          S.map((s) => g.filter((r) => r[2] === s).length),
+        ),
+        max = Math.max(1, ...matrix.flat());
+      return (
+        '<div class="scroll"><div class="heat"><span></span>' +
+        S.map(
+          (s) => '<span title="' + s + '">' + s.slice(0, 4) + "</span>",
+        ).join("") +
+        matrix
+          .map(
+            (r, i) =>
+              "<span>" +
+              days[i] +
+              "</span>" +
+              r
+                .map(
+                  (x, j) =>
+                    '<span title="' +
+                    S[j] +
+                    " • " +
+                    days[i] +
+                    '" style="background:rgba(43,172,140,' +
+                    (0.05 + (0.65 * x) / max) +
+                    ')">' +
+                    x +
+                    "</span>",
+                )
+                .join(""),
+          )
+          .join("") +
+        "</div></div>"
+      );
+    }
+    const english =
+      "Aries Taurus Gemini Cancer Leo Virgo Libra Scorpio Sagittarius Capricorn Aquarius Pisces".split(
+        " ",
+      );
+    const glyph = "♈♉♊♋♌♍♎♏♐♑♒♓".split("");
+    const todaySL = () =>
+      new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Colombo" }).format(
+        new Date(),
+      );
+    const offsetDate = (s, i) =>
+      new Date(Date.parse(s) + i * 86400000).toISOString().slice(0, 10);
+    const prettyDate = (s) =>
+      new Date(s).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      });
+    const numeric = (s) =>
+      s
+        .split(" ")
+        .map(Number)
+        .sort((a, b) => a - b);
+    function pick(date) {
+      const logged = D.forward.slice(1).find((r) => r[1] === date);
+      const h = D.history.find((r) => r[1] === date);
+      const current = date === D.next;
+      if (!logged && !current && !h) return null;
+      const sign =
+        logged?.[3] ||
+        (current
+          ? S[
+              D.forecast[D.selected].indexOf(
+                Math.max(...D.forecast[D.selected]),
+              )
+            ]
+          : h[5 + Object.keys(D.forecast).indexOf(D.selected)]);
+      const numbers = logged?.[6]
+        ? numeric(logged[6])
+        : current
+          ? nums
+              .slice()
+              .sort((a, b) => D.inclusion[b - 1] - D.inclusion[a - 1])
+              .slice(0, 4)
+              .sort((a, b) => a - b)
+          : h
+            ? numeric(h[4])
+            : [];
+      return {
+        sign,
+        numbers,
+        source: logged?.[6]
+          ? "Saved before draw"
+          : logged
+            ? "Saved sign only"
+            : current
+              ? "Model estimate"
+              : "Backtest",
+        model: logged?.[2] || D.selected,
+      };
+    }
+    function tokens(numbers, hits = []) {
+      return numbers
+        .map(
+          (x) =>
+            '<span class="orb ' +
+            (hits.includes(x) ? "match" : "") +
+            '">' +
+            String(x).padStart(2, "0") +
+            "</span>",
+        )
+        .join("");
+    }
+    function daily() {
+      let today = todaySL(),
+        stale = today > D.next,
+        settled = today === last[1],
+        target = D.next;
+      const pred = pick(target),
+        i = S.indexOf(pred.sign);
+      const title = stale
+        ? "Archived forecast"
+        : target === today
+          ? "Today's prediction"
+          : "Next draw prediction";
+      const alert = stale
+        ? note(
+            "This copy is out of date. Run the Python app with internet access to refresh results before using a forecast.",
+          )
+        : "";
+      const anchor = stale ? target : today;
+      let records = [1, 2, 3].map((k) => offsetDate(anchor, -k));
+      if (settled) records.unshift(today);
+      let body = records
+        .map((date) => {
+          let actual = R.find((r) => r[1] === date),
+            p = pick(date),
+            a = actual?.slice(3) || [],
+            hits = p?.numbers.filter((x) => a.includes(x)) || [],
+            signHit = actual && p?.sign === actual[2];
+          let line = (vals, s) =>
+            '<div class="combo">' +
+            tokens(vals, hits) +
+            '<strong class="' +
+            (signHit ? "correct" : "") +
+            '">' +
+            s +
+            " / " +
+            english[S.indexOf(s)] +
+            "</strong></div>";
+          return (
+            '<div class="dayrow"><div><b>' +
+            prettyDate(date) +
+            "</b><small>" +
+            (p?.source || "No forecast") +
+            '</small></div><div><small class="tiny">Prediction</small>' +
+            (p ? line(p.numbers, p.sign) : "Unavailable") +
+            '</div><div><small class="tiny">Actual result</small>' +
+            (actual ? line(a, actual[2]) : "No result on file") +
+            '</div><div class="matchtext">' +
+            (actual && p
+              ? (p.numbers.length
+                  ? hits.length + " / 4 numbers"
+                  : "No numbers") +
+                "<small>" +
+                (signHit ? "Sign matched" : "Sign missed") +
+                "</small>"
+              : "—") +
+            "</div></div>"
+          );
+        })
+        .join("");
+      return (
+        alert +
+        `<section class="hero"><div class="flex"><h2>${title}</h2><span class="datebadge">${prettyDate(target)} · Sri Lanka</span></div>
+ <div class="primary"><div class="mainnums">${tokens(pred.numbers)}</div><div class="zodiac"><span class="symbol">${glyph[i]}︎</span><div><small>ZODIAC SIGN</small><h2>${pred.sign} <em>/ ${english[i]}</em></h2></div></div></div>
+ <div class="flex"><span class="method">${D.ballModel} number model · ${pred.model === "Forest" ? "Random Forest" : pred.model} sign model</span><button id="copyPick">Copy prediction</button></div><small>Experimental estimate. See Backtest for the evidence. A forecast is not a guaranteed result.</small></section>
+ <article class="compare"><h2>${settled ? "Today's result and previous 3 days" : "Previous 3 days"} </h2><p class="sub">Backtest rows use only earlier draws. They were reconstructed later. Green highlights show matches.</p><div class="dayrow labels"><div>Date</div><div>Prediction</div><div>Actual result</div><div>Matches</div></div>${body}</article>`
+      );
+    }
+    function enableCopy() {
+      const b = el("copyPick");
+      if (!b) return;
+      b.onclick = async () => {
+        const p = pick(D.next),
+          txt =
+            D.next +
+            " • " +
+            p.numbers.map((x) => String(x).padStart(2, "0")).join(" ") +
+            " • " +
+            p.sign +
+            " / " +
+            english[S.indexOf(p.sign)];
+        try {
+          await navigator.clipboard.writeText(txt);
+          b.textContent = "Copied";
+          setTimeout(() => (b.textContent = "Copy prediction"), 1800);
+        } catch {
+          window.prompt("Copy prediction", txt);
+        }
+      };
+    }
+    let displayed = todaySL();
+    setInterval(() => {
+      if (todaySL() !== displayed) {
+        displayed = todaySL();
+        show("Overview");
+      }
+    }, 30000);
+    function overview() {
+      return (
+        daily() +
+        numberLab() +
+        metrics([
+          ["Draws", R.length.toLocaleString(), "Last ID #" + last[0]],
+          ["Test draws", m, "From " + R[D.cut][1]],
+          [
+            "Sign accuracy",
+            pct(selected.accuracy),
+            D.selected + " • " + selected.hits + " hits",
+          ],
+          ["Fair baseline", "8.33%", "One sign out of 12"],
+        ]) +
+        note(
+          "<b>" +
+            (selected.adjusted < 0.05
+              ? "Above chance in this test. Independent confirmation needed."
+              : "No reliable improvement over random selection.") +
+            "</b>　Holm p = " +
+            fmt(selected.adjusted) +
+            " · The model was chosen on validation data.",
+        ) +
+        grid(
+          card(
+            "Latest result　#" + last[0],
+            balls(last.slice(3)) +
+              "<b>" +
+              A[S.indexOf(last[2])] +
+              "</b> · " +
+              last[1] +
+              table(
+                ["Recent", "Sign", "Numbers"],
+                R.slice(-6, -1)
+                  .reverse()
+                  .map((r) => [r[1], r[2], r.slice(3).join(" · ")]),
+              ),
+            "Official main draw",
+          ),
+          card(
+            "Test accuracy",
+            bars([
+              ["Fair baseline", 1 / 12, "8.33%"],
+              ...D.scores.map((s) => [s.model, s.accuracy, pct(s.accuracy)]),
+            ]),
+            "One sign per draw · higher is better",
+          ),
+        ) +
+        card(
+          "Weekday × zodiac",
+          heat(R),
+          "Draw counts across the full archive · darker cells mean more occurrences",
+        )
+      );
+    }
+    function patterns() {
+      return (
+        '<div class="controls"><label>From<input type="date" id="from" value="' +
+        R[0][1] +
+        '"></label><label>Through<input type="date" id="to" value="' +
+        last[1] +
+        '"></label><label>Weekday<select id="wd">' +
+        options(["All days", ...days]) +
+        '</select></label><label>Sign<select id="sg">' +
+        options(["All signs", ...S]) +
+        '</select></label><label>Month<select id="month">' +
+        options([
+          "All months",
+          ...Array.from({ length: 12 }, (_, i) => i + 1),
+        ]) +
+        '</select></label><label>Window<select id="win">' +
+        options(["All dates", "7 days", "30 days", "90 days", "365 days"]) +
+        '</select></label><button onclick="download(filtered)">Filtered CSV</button></div><section id="results"></section>'
+      );
+    }
+    let filtered = [];
+    function filter() {
+      let v = (id) => el(id).value,
+        age = parseInt(v("win")) || Infinity;
+      let rows = (filtered = R.filter(
+        (r) =>
+          r[1] >= v("from") &&
+          r[1] <= v("to") &&
+          (Date.parse(v("to")) - Date.parse(r[1])) / 86400000 < age &&
+          (v("wd") === "All days" || days[day(r)] === v("wd")) &&
+          (v("sg") === "All signs" || r[2] === v("sg")) &&
+          (v("month") === "All months" || +r[1].slice(5, 7) === +v("month")),
+      ));
+      let n = rows.length;
+      if (!n) {
+        el("results").innerHTML = note(
+          "No matching draws. Change the filters.",
+        );
+        return;
+      }
+      let combos = [{}, {}],
+        trans = {},
+        sums = {},
+        odd = {},
+        repeat = {},
+        period = {},
+        inc = (o, k) => (o[k] = (o[k] || 0) + 1),
+        ids = new Map(R.map((r) => [r[0], r]));
+      for (let r of rows) {
+        let a = r.slice(3);
+        inc(
+          sums,
+          a.reduce((x, y) => x + y),
+        );
+        inc(odd, a.filter((x) => x % 2).length);
+        inc(period, r[1].slice(0, 7));
+        for (let i = 0; i < 4; i++)
+          for (let j = i + 1; j < 4; j++) {
+            inc(combos[0], [a[i], a[j]].join(" · "));
+            for (let k = j + 1; k < 4; k++)
+              inc(combos[1], [a[i], a[j], a[k]].join(" · "));
+          }
+        let prev = ids.get(r[0] - 1);
+        if (prev) {
+          inc(trans, prev[2] + " → " + r[2]);
+          inc(repeat, a.filter((x) => prev.slice(3).includes(x)).length);
+        }
+      }
+      let stats = nums
+        .map((x) => {
+          let f = rows
+            .map((r, i) => (r.slice(3).includes(x) ? i : -1))
+            .filter((i) => i >= 0);
+          return [
+            x,
+            f.length,
+            pct(f.length / n),
+            f.length ? rows[f.at(-1)][1] : "—",
+            f.length ? n - 1 - f.at(-1) : "—",
+            f.length > 1
+              ? ((f.at(-1) - f[0]) / (f.length - 1)).toFixed(1)
+              : "—",
+            ...[3, 4, 5, 6].map((i) => rows.filter((r) => r[i] === x).length),
+          ];
+        })
+        .sort(desc);
+      let signs = A.map((s, i) => [
+          s,
+          rows.filter((r) => r[2] === S[i]).length,
+        ]).sort(desc),
+        pairs = (o) => Object.entries(o).sort(desc).slice(0, 25);
+      el("results").innerHTML =
+        note(
+          n +
+            " matching draws · " +
+            rows[0][1] +
+            " to " +
+            rows.at(-1)[1] +
+            " · Historical counts only. Filters do not retrain models.",
+        ) +
+        grid(
+          card("Sign frequency", bars(signs)),
+          card(
+            "Most & least frequent",
+            "<h3>Most frequent</h3>" +
+              bars(stats.slice(0, 5).map((r) => [r[0], r[1]])) +
+              "<h3>Least frequent</h3>" +
+              bars(
+                stats
+                  .slice(-5)
+                  .reverse()
+                  .map((r) => [r[0], r[1]]),
+              ),
+          ),
+        ) +
+        card(
+          "Number history",
+          table(
+            [
+              "Ball",
+              "Hits",
+              "Rate",
+              "Last seen",
+              "Gap",
+              "Mean interval",
+              "Smallest",
+              "2nd",
+              "3rd",
+              "Largest",
+            ],
+            stats,
+          ),
+          "Gap and mean interval use matching draw counts. Positions reflect sorted values, not extraction order.",
+        ) +
+        grid(
+          ...combos.map((o, i) =>
+            card(
+              i ? "Triplets" : "Pairs",
+              table(["Group", "Count"], pairs(o)),
+              "Up to 25 most common groups",
+            ),
+          ),
+        ) +
+        grid(
+          card(
+            "Sign transitions",
+            table(["Previous → current", "Count"], pairs(trans)),
+            "Previous draw from the full archive",
+          ),
+          card(
+            "Parity & repeats",
+            "<h3>Odd numbers per draw</h3>" +
+              bars(Object.entries(odd)) +
+              "<h3>Numbers repeated from previous draw</h3>" +
+              bars(Object.entries(repeat)),
+          ),
+        ) +
+        grid(
+          card(
+            "Draw totals",
+            table(["Sum of four", "Count"], Object.entries(sums)),
+          ),
+          card(
+            "Monthly volume",
+            table(["Year / month", "Draws"], Object.entries(period)),
+          ),
+        ) +
+        card(
+          "Matching results",
+          table(
+            ["ID", "Date", "Sign", "N1", "N2", "N3", "N4"],
+            rows.slice().reverse(),
+          ),
+        ).replace("Matching results", "Matching results • newest first");
+    }
+    function forecast() {
+      return (
+        note(
+          "<b>Next calendar date · " +
+            D.next +
+            "</b>　Assumes a draw takes place. These experimental estimates have no guaranteed advantage. ",
+        ) +
+        '<div class="controls"><label>Number model<select id="ballSelect">' +
+        options(Object.keys(D.numberForecast)) +
+        '</select></label><label>Sign model<select id="model">' +
+        options(Object.keys(D.forecast)) +
+        '</select></label></div><section id="est"></section>' +
+        card(
+          "Forward log",
+          D.forward.length > 1
+            ? table(D.forward[0], D.forward.slice(1).reverse())
+            : "No timestamped forecasts yet. Run the local updater before the draw.",
+          "Blank results are pending. The earlier release’s prediction is preserved separately in legacy_forward.csv.",
+        ) + card("Prospective model comparison",table(D.prospective[0],D.prospective.slice(1).reverse()),"Each rule is recorded before results are available. A blank hit count means the result is pending.")
+      );
+    }
+    function estimate() {
+      let k = el("model").value,
+        q = D.forecast[k];
+      const scores = D.numberForecast[el("ballSelect").value];
+      const picks = nums
+        .slice()
+        .sort((a, b) => scores[b - 1] - scores[a - 1])
+        .slice(0, 4)
+        .sort((a, b) => a - b);
+      el("est").innerHTML =
+        card(
+          "Model preview",
+          balls(picks) + "<b>" + S[q.indexOf(Math.max(...q))] + "</b>",
+          "Changing models here does not alter the saved forecast.",
+        ) +
+        grid(
+          card(
+            "Sign probabilities",
+            bars(A.map((s, i) => [s, q[i], pct(q[i])]).sort(desc)),
+            "Fair reference 8.33% per sign",
+          ),
+          card(
+            "Number ranking",
+            table(
+              ["Number", "Model score"],
+              nums
+                .map((x) => [x, scores[x - 1]])
+                .sort(desc)
+                .map(([x, v]) => [x, pct(v)]),
+            ),
+            "Scores sum to 400% across 62 numbers. They are ranking estimates, not calibrated winning probabilities. The uniform reference is 6.45%.",
+          ),
+        );
+    }
+    const histHead = [
+      "ID",
+      "Date",
+      "Actual",
+      "Matches",
+      "Four choices",
+      ...Object.keys(D.forecast),
+    ];
+    function numberLab() {
+      const a = D.ballModels.find((t) => t.name === D.ballModel);
+      const expected =
+        1 - [58 / 62, 57 / 61, 56 / 60, 55 / 59].reduce((a, b) => a * b, 1);
+      const counts = a.distribution;
+      const base = D.ballModels.find((t) => t.name === "Legacy weekday");
+      return card(
+        "Number prediction results",
+        metrics([
+          ["Mean matches", fmt(a.mean), "Random " + fmt(16 / 62)],
+          ["At least one", pct(a.any), "Random " + pct(expected)],
+          ["All four", counts[4] + " / " + m, "Sign ignored"],
+          ["Four + sign", D.joint + " / " + m, "Exact ticket"],
+        ]) +
+          table(
+            ["Matches", "0", "1", "2", "3", "4"],
+            [["Draw count", ...counts]],
+          ) +
+          '<p class="sub">Earlier weekday method averaged ' +
+          fmt(base.mean) +
+          " matches. An incorrect number is counted as a miss even if its value is close.</p>",
+        D.ballModel +
+          " · " +
+          m +
+          " historical test draws · adjusted p = " +
+          fmt(a.adjusted),
+      );
+    }
+    function comparisons() {
+      return (
+        numberLab() +
+        card(
+          "Number models",
+          table(
+            [
+              "Model",
+              "Validation mean",
+              "Test mean",
+              "1+ hit",
+              "2+ hits",
+              "Brier / ball",
+              "Simulation p",
+              "Holm p",
+            ],
+            D.ballModels.map((a) => [
+              a.name,
+              fmt(a.validation),
+              fmt(a.mean),
+              pct(a.any),
+              pct(a.two),
+              fmt(a.brier),
+              fmt(a.p),
+              fmt(a.adjusted),
+            ]),
+          ),
+          "Models rank 62 candidates and keep four distinct numbers. Higher overlap and lower Brier scores are better. The uniform Brier reference is " +
+            fmt((4 / 62) * (1 - 4 / 62)) +
+            ".",
+        ) +
+        card(
+          "Longer backtests",
+          table(
+            ["Fixed rule", "Last 100", "Last 500", "Last 1,000"],
+            D.ballModels.map((a) => [
+              a.name,
+              ...a.windows.map((x) => (x === null ? "—" : fmt(x))),
+            ]),
+          ),
+          "Mean number matches per draw. These overlapping periods include validation history. They are descriptive, not independent tests.",
+        ) +
+        card(
+          "Prediction audit",
+          table(
+            [
+              "Date",
+              "Prediction",
+              "Predicted sign",
+              "Result",
+              "Actual sign",
+              "Hits",
+              "Sign",
+            ],
+            D.detail
+              .slice()
+              .reverse()
+              .map((r) => [
+                r[0],
+                r.slice(1, 5).join(" · "),
+                r[5],
+                r.slice(6, 10).join(" · "),
+                r[10],
+                r[11],
+                r[12] ? "Hit" : "Miss",
+              ]),
+          ),
+          "Reconstructed from past data. The same historical test period was inspected in a previous version. Future logged results are the independent check.",
+        )
+      );
+    }
+
+    function tests() {
+      let count = 0,
+        index = 5 + Object.keys(D.forecast).indexOf(D.selected),
+        points = D.history.map((r, i) => {
+          count += Number(r[2] === r[index]);
+          return count / (i + 1);
+        }),
+        low = Math.min(10, m - 1),
+        max = Math.max(0.12, ...points.slice(low)),
+        y = (x) => 160 - (140 * x) / max;
+      return (
+        comparisons() +
+        metrics([
+          ["Training", D.start, "Initial observations"],
+          ["Validation", D.cut - D.start, "Choose by Top-1"],
+          ["Holdout", m, "Walk-forward"],
+          ["Selected", D.selected, "Validation winner"],
+        ]) +
+        card(
+          "Sign model comparison",
+          table(
+            [
+              "Model",
+              "Validation",
+              "Hits",
+              "Top-1",
+              "95% interval",
+              "Top-3",
+              "Log loss",
+              "Brier",
+              "Exact p",
+              "MC p",
+              "Holm p",
+            ],
+            [
+              [
+                "Uniform random",
+                "8.33%",
+                (m / 12).toFixed(1) + " exp.",
+                "8.33%",
+                "—",
+                "25%",
+                "2.4849",
+                "0.9167",
+                "—",
+                "—",
+                "—",
+              ],
+              ...D.scores.map((s) => [
+                s.model,
+                pct(s.validation),
+                s.hits,
+                pct(s.accuracy),
+                pct(s.lo) + " – " + pct(s.hi),
+                pct(s.top3),
+                ...[s.loss, s.brier, s.p, s.mc, s.adjusted].map(fmt),
+              ]),
+            ],
+          ),
+          "Top-1 and Top-3 count correct signs. Lower log loss and Brier are better. Intervals are individual Clopper–Pearson estimates. One-sided exact tests compare Top-1 with 1/12. Scroll across for adjusted p-values.",
+        ) +
+        card(
+          "Cumulative accuracy · " + D.selected,
+          '<svg viewBox="0 0 800 190" role="img" aria-label="Cumulative accuracy compared with 8.33 percent"><path d="M60 20V160H785" fill="none" stroke="#b9ceca"/><path d="M60 ' +
+            y(1 / 12) +
+            'H785" stroke="#ba6824" stroke-dasharray="6 5"/><polyline fill="none" stroke="#11836a" stroke-width="2.6" points="' +
+            points
+              .slice(low)
+              .map((v, i) => 60 + (725 * i) / (m - low - 1) + "," + y(v))
+              .join(" ") +
+            '"/><g font-size="12" fill="#254f49"><text x="0" y="22">' +
+            pct(max) +
+            '</text><text x="0" y="' +
+            y(1 / 12) +
+            '">8.33%</text><text x="60" y="180">' +
+            D.history[low][1] +
+            '</text><text x="716" y="180">' +
+            last[1] +
+            "</text></g></svg>",
+          "Green line includes all holdout draws to date, shown after the first ten. Dashed line = fair baseline.",
+        ) +
+        card(
+          "Four-number overlap",
+          table(
+            ["Mean matches", "Random expectation", "Simulation p", "Holm p"],
+            [[fmt(D.ballHits), fmt(16 / 62), fmt(D.ballP), fmt(D.ballAdj)]],
+          ),
+          "The fair baseline draws four distinct numbers. Holm correction covers all 12 sign and 9 number comparisons.",
+        ) +
+        card(
+          "Historical predictions",
+          "<button onclick=\"download(D.history,histHead,'predictions')\">Prediction CSV</button>" +
+            table(histHead, D.history.slice().reverse()),
+          "Latest first. Each row was predicted from earlier draws. The sign columns show each model’s first choice.",
+        )
+      );
+    }
+    function validation() {
+      let totals = S.map((s) => R.filter((r) => r[2] === s).length),
+        counts = S.map(() => 0),
+        peak = 0,
+        split = 0;
+      R.forEach((r, i) => {
+        counts[S.indexOf(r[2])]++;
+        let t = i + 1,
+          n = R.length;
+        if (t >= 0.15 * n && t <= 0.85 * n) {
+          let score =
+            (counts.reduce(
+              (sum, c, j) => sum + (c - (t * totals[j]) / n) ** 2,
+              0,
+            ) *
+              n) /
+            (t * (n - t));
+          if (score > peak) {
+            peak = score;
+            split = i + 1;
+          }
+        }
+      });
+      let h = S.reduce((a, s) => {
+        let p = R.filter((r) => r[2] == s).length / R.length;
+        return p ? a - p * Math.log2(p) : a;
+      }, 0);
+      return (
+        card(
+          "Archive diagnostics",
+          table(
+            ["Test", "Raw p", "Holm p", "At 5%"],
+            D.diagnostics.map(([s, p, a]) => [
+              s,
+              fmt(p),
+              fmt(a),
+              a < 0.05 ? "Review" : "No rejection",
+            ]),
+          ),
+          "Tests use the complete archive. They do not measure prediction accuracy.",
+        ) +
+        note(
+          "Sign entropy " +
+            h.toFixed(4) +
+            " bits · maximum " +
+            Math.log2(12).toFixed(4) +
+            " bits. A high p-value cannot establish randomness. A low one deserves follow-up on independent data.",
+        ) +
+        card(
+          "Exploratory change point",
+          "Largest sign-distribution contrast occurs before " +
+            R[split][1] +
+            ". This is a candidate for inspection only. Every series has a maximum.",
+          "Scan of the middle 70% of split positions using weighted squared differences. No significance claim.",
+        ) +
+        card(
+          "How the experiment works",
+          "<p><b>01　Split in time.</b> Start with 70% of draws, choose a model using the following 15%, then score the final 15%. No future results enter a prediction.</p><p><b>02　Update.</b> Count-based models update each draw. Original classifiers refit every 60 draws. New candidate models refit every 120 draws and update their input features daily. Selection uses mean number matches and sign accuracy separately. Exact ties use fixed source order or ascending number.</p><p><b>03　Compare.</b> Fair draws mean one of 12 signs and four distinct numbers among 62. We simulate 10,000 trials per comparison. The two-half shift test permutes entire draws 1,999 times. Diagnostics and prediction tests have separate Holm corrections.</p><p><b>04　Interpret.</b> Archive filters are exploratory. Rebuilding after new draws shifts the split. For a prospective check use the timestamped log, keeping the forecasting rule fixed.</p>",
+        )
+      );
+    }
+    const pages = {
+      Overview: overview,
+      Patterns: patterns,
+      Forecast: forecast,
+      Backtest: tests,
+      Validation: validation,
+    };
+    function show(tab) {
+      el("tabs").innerHTML = Object.keys(pages)
+        .map(
+          (k) =>
+            '<button class="' +
+            (k === tab ? "active" : "") +
+            '">' +
+            k +
+            "</button>",
+        )
+        .join("");
+      for (let btn of el("tabs").children)
+        btn.onclick = () => show(btn.textContent);
+      el("content").innerHTML = pages[tab]();
+      enableCopy();
+      if (tab === "Patterns") {
+        document
+          .querySelectorAll("main input,main select")
+          .forEach((x) => (x.onchange = filter));
+        filter();
+      }
+      if (tab === "Forecast") {
+        el("ballSelect").value = D.ballModel;
+        el("ballSelect").onchange = estimate;
+        el("model").value = D.selected;
+        el("model").onchange = estimate;
+        estimate();
+      }
+    }
+    show("Overview");
+    if (location.protocol === "http:")
+      setInterval(async () => {
+        try {
+          let r = await fetch("/");
+          if (
+            r.ok &&
+            !(await r.text()).includes(
+              JSON.stringify(last).replaceAll(",", ", "),
+            )
+          )
+            location.reload();
+        } catch {}
+      }, 600000);
+  </script>
+</html>
